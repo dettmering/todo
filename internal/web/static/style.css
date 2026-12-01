@@ -405,6 +405,29 @@ strong, b { font-weight: 600; }
   background: var(--accent-line);
 }
 
+/* ---------- Überfällig-Leiste (nur Ansicht "Heute") ----------
+   Zahl links in Mono und --overdue (Signalfarbe "überfällig", §2.5),
+   Aktion rechts als leiser .td-btn — kein gefüllter Button, die Seite hat
+   ihre laute Stelle schon in der Kopfzeile. */
+.overdue-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 12px;
+}
+.overdue-bar-count {
+  color: var(--overdue);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.overdue-bar .td-btn { padding: 5px 11px; font-size: 13px; }
+.overdue-bar-error { margin: 0 0 12px; }
+
 /* ---------- Quick add ---------- */
 .quick-add {
   border: 1px solid var(--border-strong);

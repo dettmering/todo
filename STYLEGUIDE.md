@@ -562,6 +562,20 @@ Zeile unter dem Aufgabentitel ist ein Block, in dem Datum, Deadline,
 Wiederholung, Kommentare und Epic denselben Schnitt teilen. Ein abweichender
 Schnitt mitten in dieser Zeile fällt mehr auf, als der Unterschied wert ist.
 
+### 7.12 Überfällig-Leiste (Ansicht „Heute")
+
+```
+4 ÜBERFÄLLIG                                    [Auf heute setzen]
+```
+
+Steht zwischen Quick-Add und Liste, **nur** in „Heute" und nur, wenn Aufgaben
+mit `visible_from` vor heute darin stehen — sonst ist sie weg, nicht leer.
+Links die Zahl in Mono 12 px versal, **700**, `--overdue` (dieselbe
+Kennzeichnung wie das überfällige Datum, §2.5); rechts ein kompakter `.td-btn`,
+**kein gefüllter Button** — die laute Stelle der Seite ist die Registermarke im
+Kopf. Die Deadline bleibt unangetastet; verschoben wird nur `visible_from`.
+Fehler stehen inline darunter (`.dialog-error`).
+
 ## 8. Icons
 
 Inline-SVG im Lucide-Stil, keine Emojis. Alle Icons:

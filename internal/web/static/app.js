@@ -804,6 +804,9 @@ function renderViewChrome() {
   // Bereich und trägt sie deshalb dort, wo sie in den gruppierten Ansichten
   // an der laufenden Woche steht (Styleguide 7.1). Genau eine pro Bildschirm.
   document.querySelector(".main-header").classList.toggle("is-now", state.view.kind === "today");
+  // The overdue bar belongs to "Heute" only. Leaving the view hides it right
+  // away; whether it comes back is up to renderOverdueBar once the tasks land.
+  if (state.view.kind !== "today") renderOverdueBar([]);
 
   switch (state.view.kind) {
     case "absences": setMainSection("absences"); break;
@@ -923,7 +926,48 @@ async function refresh({ epicsAreFresh = false } = {}) {
     renderEpicHead(epic);
     setEpicHeadVisible(true);
   }
+  if (isToday) renderOverdueBar(tasks);
   renderTasks(tasks, isEpic ? completedInEpic : completedToday);
+}
+
+// ---------- Overdue bar (Heute view) ----------
+
+// Overdue here means the visible_from date lies in the past: the task should
+// have been picked up on an earlier day and has been sliding along since. The
+// deadline is a separate axis and stays as it is.
+function overdueTasks(tasks, today) {
+  return (tasks || []).filter(t => t.visible_from && t.visible_from < today);
+}
+
+// Shows "3 überfällig · [Auf heute setzen]" above the list when the Heute view
+// carries tasks from earlier days; hidden otherwise. The button moves exactly
+// the tasks that were on screen, one PATCH each, then refreshes.
+function renderOverdueBar(tasks) {
+  const bar = document.getElementById("overdue-bar");
+  const errEl = document.getElementById("overdue-bar-error");
+  const today = todayISO();
+  const overdue = overdueTasks(tasks, today);
+  errEl.classList.add("hidden");
+  bar.classList.toggle("hidden", overdue.length === 0);
+  if (overdue.length === 0) return;
+
+  document.getElementById("overdue-bar-count").textContent = `${overdue.length} überfällig`;
+  const btn = document.getElementById("overdue-bar-btn");
+  btn.disabled = false;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const results = await Promise.allSettled(
+      overdue.map(t => api.patchTask(t.id, { visible_from: today }))
+    );
+    const failed = results.filter(r => r.status === "rejected");
+    await refresh();
+    if (failed.length) {
+      errEl.textContent = failed.length === overdue.length
+        ? `Verschieben fehlgeschlagen: ${failed[0].reason.message}`
+        : `${failed.length} von ${overdue.length} Aufgaben nicht verschoben: ${failed[0].reason.message}`;
+      errEl.classList.remove("hidden");
+    }
+  };
 }
 
 // ---------- Epic head (shown above the quick-add in the epic view) ----------
