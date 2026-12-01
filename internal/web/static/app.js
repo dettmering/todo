@@ -1918,19 +1918,15 @@ function createTaskLI(t, today) {
       <span class="task-project-dot" style="background:${escapeHTML(projectColor(projectById(t.project_id)))}"></span>
     </div>`}
   `;
-  if (isCompleted) {
-    li.addEventListener("click", async () => {
-      await api.reopenTask(t.id);
-      refresh();
-    });
-  } else {
-    li.querySelector(".checkbox").addEventListener("click", async (e) => {
-      e.stopPropagation();
-      await api.completeTask(t.id);
-      refresh();
-    });
-    li.addEventListener("click", () => openTaskDialog(t));
-  }
+  // Only the checkbox toggles the status; the rest of the row opens the task —
+  // for a completed task too, which stays ticked while you read it.
+  li.querySelector(".checkbox").addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (isCompleted) await api.reopenTask(t.id);
+    else await api.completeTask(t.id);
+    refresh();
+  });
+  li.addEventListener("click", () => openTaskDialog(t));
   return li;
 }
 
@@ -2327,6 +2323,15 @@ function updateTaskDialogCheckbox(priority) {
   cb.classList.add(priorityClass(priority || 4));
 }
 
+// Show the modal checkbox ticked for a completed task; clicking it then
+// reopens instead of completing.
+function setTaskDialogChecked(checked) {
+  const cb = document.getElementById("td-checkbox");
+  if (!cb) return;
+  cb.classList.toggle("checked", checked);
+  cb.title = checked ? "Wieder öffnen" : "Erledigen";
+}
+
 // Sync the priority button group with the current value.
 function updateTaskDialogPriorityButtons(priority) {
   const p = String(priority || 4);
@@ -2548,6 +2553,7 @@ async function loadTaskHistory(taskId) {
 function openTaskDialogInternal(t) {
   const dlg = document.getElementById("task-dialog");
   dlg.dataset.id = t.id;
+  dlg.dataset.status = t.status || "open";
   const titleEl = document.getElementById("td-title");
   titleEl.value = t.title;
   document.getElementById("td-description").value = t.description || "";
@@ -2565,6 +2571,7 @@ function openTaskDialogInternal(t) {
   document.getElementById("td-error").classList.add("hidden");
   renderTaskDialogBreadcrumb(t.project_id);
   updateTaskDialogCheckbox(t.priority);
+  setTaskDialogChecked(t.status === "completed");
   updateTaskDialogPriorityButtons(t.priority);
   renderTaskDescription(t.description || "");
   // Make sure the editor is hidden whenever we (re)open the modal.
@@ -2710,19 +2717,28 @@ function wireTaskDialog() {
     refresh();
   });
 
-  // Complete the task right from the modal.
+  // Complete the task right from the modal — or, if it is already completed,
+  // reopen it. Reopening keeps the modal open: you opened a finished task to
+  // look at it, and reopening usually means there is more to change.
   document.getElementById("td-checkbox").addEventListener("click", async () => {
     const id = dlg.dataset.id;
     if (!id) return;
+    const reopen = dlg.dataset.status === "completed";
     try {
-      await api.completeTask(id);
+      if (reopen) await api.reopenTask(id);
+      else await api.completeTask(id);
     } catch (err) {
       const el = document.getElementById("td-error");
-      el.textContent = err.message || "Fehler beim Erledigen";
+      el.textContent = err.message || (reopen ? "Fehler beim Wieder-Öffnen" : "Fehler beim Erledigen");
       el.classList.remove("hidden");
       return;
     }
-    dlg.close();
+    if (reopen) {
+      dlg.dataset.status = "open";
+      setTaskDialogChecked(false);
+    } else {
+      dlg.close();
+    }
     refresh();
   });
 

@@ -1082,6 +1082,12 @@ dialog.task-modal::backdrop { background: rgba(21, 23, 28, 0.42); }
 .td-title-row .checkbox.p2 { border-color: var(--p2); background: color-mix(in srgb, var(--p2) 10%, transparent); color: var(--p2); }
 .td-title-row .checkbox.p3 { border-color: var(--p3); background: color-mix(in srgb, var(--p3) 10%, transparent); color: var(--p3); }
 .td-title-row .checkbox.p4 { border-color: var(--p4); color: var(--p4); }
+/* Erledigte Aufgabe im Modal: gefüllt wie in der Liste (.task.completed). */
+.td-title-row .checkbox.checked::after { opacity: 1; color: var(--main-bg); }
+.td-title-row .checkbox.checked.p1 { background: var(--p1); border-color: var(--p1); }
+.td-title-row .checkbox.checked.p2 { background: var(--p2); border-color: var(--p2); }
+.td-title-row .checkbox.checked.p3 { background: var(--p3); border-color: var(--p3); }
+.td-title-row .checkbox.checked.p4 { background: var(--p4); border-color: var(--p4); }
 
 .td-title {
   flex: 1;
