@@ -10,6 +10,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   overview table, the per-endpoint section, the object example, and the events
   table where relevant). The README is the canonical API reference — keep it in
   sync, don't let it drift.
+- **The terminal client `todo` lives in its own repo and must follow API
+  changes.** `todo-tui` (`git@gitea:till/todo-tui.git`, checked out at
+  `~/code/todo-tui`) talks only to this server's REST API. When a change here
+  touches anything it relies on — endpoints, query parameters, request/response
+  fields, status codes, auth, rate limiting — point out which parts of
+  `todo-tui` need to follow and **propose** the change to the user. Do not edit,
+  commit or push `todo-tui` on your own; only do so once the user asks for it.
 - **Write backend unit tests where sensible.** Business logic in
   `internal/domain` and `internal/service` should come with table-driven tests
   (`go test ./...`), following the existing `*_test.go` files (e.g.
